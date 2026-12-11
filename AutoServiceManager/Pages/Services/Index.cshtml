@@ -1,0 +1,87 @@
+@page
+@model AutoServiceManager.Pages.Services.IndexModel
+@{
+    ViewData["Title"] = "Послуги — СТО";
+}
+
+<div class="mb-4">
+    <h1 class="h2 mb-1">Довідник послуг</h1>
+    <p class="text-muted mb-0">Перелік робіт автосервісу та їх базова вартість</p>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMsg)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @successMsg
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <form method="get" class="card shadow-sm mb-3">
+            <div class="card-body">
+                <div class="input-group">
+                    <input asp-for="SearchString" class="form-control" placeholder="Пошук послуги за назвою..." />
+                    <button type="submit" class="btn btn-primary">Пошук</button>
+                    <a asp-page="/Services/Index" class="btn btn-outline-secondary">Скинути</a>
+                </div>
+            </div>
+        </form>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Назва послуги</th>
+                                <th class="text-end">Базова ціна</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var service in Model.Services)
+                            {
+                                <tr>
+                                    <td class="text-muted fw-semibold">#@service.Id</td>
+                                    <td class="fw-medium">@service.Name</td>
+                                    <td class="text-end fw-semibold">@service.Price.ToString("N2") грн</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-light fw-semibold">Нова послуга</div>
+            <div class="card-body">
+                <form method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="NewService.Name" class="form-label">Назва послуги</label>
+                        <input asp-for="NewService.Name" class="form-control" placeholder="Наприклад: Заміна свічок" />
+                        <span asp-validation-for="NewService.Name" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="NewService.Price" class="form-label">Базова вартість (грн)</label>
+                        <input asp-for="NewService.Price" class="form-control" type="number" step="0.01" min="0" />
+                        <span asp-validation-for="NewService.Price" class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Додати послугу</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,76 @@
+﻿@page
+@model AutoServiceManager.Pages.Orders.CreateModel
+@{
+    ViewData["Title"] = "Нове замовлення";
+}
+
+<h1>Нове замовлення</h1>
+
+<form method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+            <label asp-for="Order.CarId" class="form-label mb-0">Авто</label>
+            <a asp-page="/Orders/CarsCreate" class="small text-decoration-none">+ Нове авто</a>
+        </div>
+        <select asp-for="Order.CarId" asp-items="Model.CarOptions" class="form-select">
+            <option value="">-- Не призначено --</option>
+        </select>
+        <span asp-validation-for="Order.CarId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Order.MechanicId" class="form-label">Механік</label>
+        <select asp-for="Order.MechanicId" asp-items="Model.MechanicOptions" class="form-select">
+            <option value="">-- Не призначено --</option>
+        </select>
+        <span asp-validation-for="Order.MechanicId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Order.Mileage" class="form-label">Пробіг</label>
+        <input asp-for="Order.Mileage" class="form-control" type="number" />
+        <span asp-validation-for="Order.Mileage" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Order.Status" class="form-label">Статус</label>
+        <select asp-for="Order.Status" class="form-select">
+            <option value="">-- Не призначено --</option>
+            <option value="новий">Новий</option>
+            <option value="в роботі">В роботі</option>
+            <option value="виконано">Виконано</option>
+            <option value="скасовано">Скасовано</option>
+        </select>
+        <span asp-validation-for="Order.Status" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Роботи / послуги</label>
+        <div class="border rounded p-3">
+            @foreach (var service in Model.ServiceOptions)
+            {
+                var isChecked = Model.SelectedServiceIds.Contains(service.Id);
+                <div class="form-check">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           name="SelectedServiceIds"
+                           value="@service.Id"
+                           id="srv_@service.Id"
+                    @(isChecked ? "checked" : null) />
+                    <label class="form-check-label" for="srv_@service.Id">
+                        @service.Name <span class="text-muted">(@service.Price.ToString("N2") грн)</span>
+                    </label>
+                </div>
+            }
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Зберегти</button>
+    <a asp-page="/Index" class="btn btn-secondary">Назад</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

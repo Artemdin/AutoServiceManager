@@ -1,0 +1,80 @@
+﻿@page
+@model AutoServiceManager.Pages.Orders.DeleteModel
+@{
+    ViewData["Title"] = $"Видалення замовлення #{Model.Order.Id}";
+
+    var badgeClass = Model.Order.Status switch
+    {
+        "новий" => "bg-info text-dark",
+        "в роботі" => "bg-warning text-dark",
+        "виконано" => "bg-success",
+        "скасовано" => "bg-secondary",
+        _ => "bg-light text-dark border"
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h2 mb-1 text-danger">Видалення замовлення #@Model.Order.Id</h1>
+        <p class="text-muted mb-0">
+            Підтвердіть видалення запису з бази даних
+        </p>
+    </div>
+    <a asp-page="/Index" class="btn btn-outline-secondary">Назад до списку</a>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger" role="alert">
+        @Model.ErrorMessage
+    </div>
+}
+
+<div class="alert alert-warning" role="alert">
+    <strong>Увага!</strong> Ця дія видалить замовлення <strong>#@Model.Order.Id</strong>. Якщо до нього вже прив'язані записи чи обмеження у базі, PostgreSQL може заблокувати видалення.
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3 text-muted">ID замовлення</dt>
+            <dd class="col-sm-9 fw-semibold">#@Model.Order.Id</dd>
+
+            <dt class="col-sm-3 text-muted">Авто</dt>
+            <dd class="col-sm-9">
+                <span class="badge bg-dark-subtle text-dark border font-monospace">
+                    @(Model.Order.Car?.PlateNumber ?? "—")
+                </span>
+            </dd>
+
+            <dt class="col-sm-3 text-muted">Механік</dt>
+            <dd class="col-sm-9">
+                @if (Model.Order.Mechanic is not null)
+                {
+                    @Model.Order.Mechanic.FullName
+                }
+                else
+                {
+                    <span class="text-muted fst-italic">Не призначено</span>
+                }
+            </dd>
+
+            <dt class="col-sm-3 text-muted">Пробіг</dt>
+            <dd class="col-sm-9">@Model.Order.Mileage.ToString("N0") км</dd>
+
+            <dt class="col-sm-3 text-muted">Статус</dt>
+            <dd class="col-sm-9">
+                <span class="badge rounded-pill @badgeClass">@Model.Order.Status</span>
+            </dd>
+
+            <dt class="col-sm-3 text-muted">Створено</dt>
+            <dd class="col-sm-9">@Model.Order.CreatedAt.ToString("dd.MM.yyyy HH:mm")</dd>
+        </dl>
+    </div>
+</div>
+
+<form method="post" class="d-flex gap-2">
+    <input type="hidden" asp-for="Order.Id" />
+    <button type="submit" class="btn btn-danger">Так, видалити</button>
+    <a asp-page="/Index" class="btn btn-secondary">Скасувати</a>
+</form>

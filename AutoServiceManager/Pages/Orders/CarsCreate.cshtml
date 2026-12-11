@@ -1,0 +1,72 @@
+﻿@page
+@model AutoServiceManager.Pages.CarsCreateModel
+@{
+    ViewData["Title"] = "Нове авто";
+}
+
+<h1>Нове авто</h1>
+
+<form method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="mb-3">
+        <label asp-for="SelectedClientId" class="form-label">Клієнт (зі списку)</label>
+        <select asp-for="SelectedClientId" asp-items="Model.ClientOptions" class="form-select">
+            <option value="">-- Або введіть нового нижче --</option>
+        </select>
+        <span asp-validation-for="SelectedClientId" class="text-danger"></span>
+    </div>
+
+    <div class="border rounded p-3 mb-3 bg-light">
+        <div class="mb-2 fw-semibold">Або новий клієнт (якщо ще немає в базі)</div>
+
+        <div class="mb-3">
+            <label asp-for="NewClientName" class="form-label">ПІБ клієнта</label>
+            <input asp-for="NewClientName" class="form-control" placeholder="Наприклад: Іваненко Іван Іванович" />
+            <span asp-validation-for="NewClientName" class="text-danger"></span>
+        </div>
+
+        <div class="mb-0">
+            <label asp-for="NewClientPhone" class="form-label">Телефон</label>
+            <input asp-for="NewClientPhone" class="form-control" placeholder="+380..." />
+            <span asp-validation-for="NewClientPhone" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Car.Brand" class="form-label">Бренд (марка)</label>
+        <input asp-for="Car.Brand" class="form-control" placeholder="Наприклад: Skoda" />
+        <span asp-validation-for="Car.Brand" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Car.Model" class="form-label">Модель</label>
+        <input asp-for="Car.Model" class="form-control" placeholder="Наприклад: Octavia" />
+        <span asp-validation-for="Car.Model" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Car.PlateNumber" class="form-label">Держномер</label>
+        <input asp-for="Car.PlateNumber" class="form-control" placeholder="Наприклад: CA1234AB" maxlength="15" />
+        <span asp-validation-for="Car.PlateNumber" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Car.Year" class="form-label">Рік випуску</label>
+        <input asp-for="Car.Year" class="form-control" type="number" />
+        <span asp-validation-for="Car.Year" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Car.VinCode" class="form-label">VIN-код</label>
+        <input asp-for="Car.VinCode" class="form-control" placeholder="17 символів" maxlength="17" />
+        <span asp-validation-for="Car.VinCode" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Зберегти авто</button>
+    <a asp-page="/Orders/Create" class="btn btn-secondary">Назад до замовлення</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

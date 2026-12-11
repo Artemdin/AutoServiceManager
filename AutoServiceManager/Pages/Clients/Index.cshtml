@@ -1,0 +1,128 @@
+@page
+@model AutoServiceManager.Pages.Clients.IndexModel
+@{
+    ViewData["Title"] = "Клієнти — СТО";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h2 mb-1">Клієнти</h1>
+        <p class="text-muted mb-0">База автовласників та їхні транспортні засоби</p>
+    </div>
+    <a asp-page="/Orders/CarsCreate" class="btn btn-outline-primary">+ Додати авто клієнту</a>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMsg)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @successMsg
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <form method="get" class="card shadow-sm mb-3">
+            <div class="card-body">
+                <div class="input-group">
+                    <input asp-for="SearchString" class="form-control" placeholder="Пошук за ПІБ, телефоном або email..." />
+                    <button type="submit" class="btn btn-primary">Пошук</button>
+                    <a asp-page="/Clients/Index" class="btn btn-outline-secondary">Скинути</a>
+                </div>
+            </div>
+        </form>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>ПІБ</th>
+                                <th>Телефон</th>
+                                <th>Email</th>
+                                <th>Автомобілі</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var client in Model.Clients)
+                            {
+                                <tr>
+                                    <td class="text-muted fw-semibold">#@client.Id</td>
+                                    <td class="fw-medium">@client.FullName</td>
+                                    <td class="text-nowrap">@client.Phone</td>
+                                    <td class="text-muted">@(client.Email ?? "—")</td>
+                                    <td>
+                                        @if (client.Cars.Count == 0)
+                                        {
+                                            <span class="text-muted small">Немає авто</span>
+                                        }
+                                        else
+                                        {
+                                            foreach (var car in client.Cars)
+                                            {
+                                                <span class="badge bg-dark-subtle text-dark border me-1 mb-1">
+                                                    @car.Brand @car.Model (@car.PlateNumber)
+                                                </span>
+                                            }
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            @if (Model.TotalPages > 1)
+            {
+                <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+                    <span class="small text-muted">Сторінка @Model.PageNumber з @Model.TotalPages</span>
+                    <ul class="pagination pagination-sm mb-0">
+                        @for (int i = 1; i <= Model.TotalPages; i++)
+                        {
+                            <li class="page-item @(i == Model.PageNumber ? "active" : "")">
+                                <a class="page-link" asp-page="/Clients/Index" asp-route-SearchString="@Model.SearchString" asp-route-PageNumber="@i">@i</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-light fw-semibold">Новий клієнт</div>
+            <div class="card-body">
+                <form method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="NewClient.FullName" class="form-label">ПІБ</label>
+                        <input asp-for="NewClient.FullName" class="form-control" placeholder="Іваненко Іван Іванович" />
+                        <span asp-validation-for="NewClient.FullName" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="NewClient.Phone" class="form-label">Телефон</label>
+                        <input asp-for="NewClient.Phone" class="form-control" placeholder="+380671234567" />
+                        <span asp-validation-for="NewClient.Phone" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="NewClient.Email" class="form-label">Email (необов'язково)</label>
+                        <input asp-for="NewClient.Email" class="form-control" placeholder="client@example.com" />
+                        <span asp-validation-for="NewClient.Email" class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Додати клієнта</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

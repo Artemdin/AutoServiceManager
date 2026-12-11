@@ -1,0 +1,172 @@
+﻿@page
+@model AutoServiceManager.Pages.Orders.DetailsModel
+@{
+    ViewData["Title"] = $"Замовлення #{Model.Order.Id}";
+
+    var badgeClass = Model.Order.Status switch
+    {
+        "новий" => "bg-info text-dark",
+        "в роботі" => "bg-warning text-dark",
+        "виконано" => "bg-success",
+        "скасовано" => "bg-secondary",
+        _ => "bg-light text-dark border"
+    };
+
+    var totalCost = Model.Order.OrderServices.Sum(os => os.ActualPrice * os.Quantity); 
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h2 mb-1">Замовлення #@Model.Order.Id</h1>
+        <p class="text-muted mb-0">
+            Створено: @Model.Order.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-page="/Orders/Edit" asp-route-id="@Model.Order.Id" class="btn btn-primary">
+            Редагувати
+        </a>
+        <a asp-page="/Orders/Delete" asp-route-id="@Model.Order.Id" class="btn btn-outline-danger">
+            Видалити
+        </a>
+        <a asp-page="/Index" class="btn btn-outline-secondary">
+            Назад до списку
+        </a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-light fw-semibold">Основна інформація</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5 text-muted">ID замовлення</dt>
+                    <dd class="col-sm-7 fw-semibold">#@Model.Order.Id</dd>
+
+                    <dt class="col-sm-5 text-muted">Статус</dt>
+                    <dd class="col-sm-7">
+                        <span class="badge rounded-pill @badgeClass">@Model.Order.Status</span>
+                    </dd>
+
+                    <dt class="col-sm-5 text-muted">Пробіг</dt>
+                    <dd class="col-sm-7">@Model.Order.Mileage.ToString("N0") км</dd>
+
+                    <dt class="col-sm-5 text-muted">Механік</dt>
+                    <dd class="col-sm-7">
+                        @if (Model.Order.Mechanic is not null)
+                        {
+                            <div>@Model.Order.Mechanic.FullName</div>
+                            <small class="text-muted">
+                                @(Model.Order.Mechanic.Specialization ?? "Майстер") • @Model.Order.Mechanic.Phone
+                            </small>
+                        }
+                        else
+                        {
+                            <span class="text-muted fst-italic">Не призначено</span>
+                        }
+                    </dd>
+
+                    <dt class="col-sm-5 text-muted">Загальна сума</dt>
+                    <dd class="col-sm-7 fw-bold text-primary">@totalCost.ToString("N2") грн</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-light fw-semibold">Автомобіль та клієнт</div>
+            <div class="card-body">
+                @if (Model.Order.Car is not null)
+                {
+                    <dl class="row mb-0">
+                        <dt class="col-sm-5 text-muted">Автомобіль</dt>
+                        <dd class="col-sm-7 fw-semibold">
+                            @Model.Order.Car.Brand @Model.Order.Car.Model (@Model.Order.Car.Year)
+                        </dd>
+
+                        <dt class="col-sm-5 text-muted">Держномер</dt>
+                        <dd class="col-sm-7">
+                            <span class="badge bg-dark-subtle text-dark border font-monospace">
+                                @Model.Order.Car.PlateNumber
+                            </span>
+                        </dd>
+
+                        <dt class="col-sm-5 text-muted">VIN-код</dt>
+                        <dd class="col-sm-7 font-monospace small">@Model.Order.Car.VinCode</dd>
+
+                        @if (Model.Order.Car.Client is not null)
+                        {
+                            <dt class="col-sm-5 text-muted">Власник (клієнт)</dt>
+                            <dd class="col-sm-7">@Model.Order.Car.Client.FullName</dd>
+
+                            <dt class="col-sm-5 text-muted">Телефон</dt>
+                            <dd class="col-sm-7">@Model.Order.Car.Client.Phone</dd>
+
+                            @if (!string.IsNullOrWhiteSpace(Model.Order.Car.Client.Email))
+                            {
+                                <dt class="col-sm-5 text-muted">Email</dt>
+                                <dd class="col-sm-7">@Model.Order.Car.Client.Email</dd>
+                            }
+                        }
+                    </dl>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">Дані про автомобіль відсутні.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">Виконані роботи та послуги (@Model.Order.OrderServices.Count)</span>
+        <a asp-page="/Orders/Edit" asp-route-id="@Model.Order.Id" class="btn btn-sm btn-outline-primary">
+            Змінити послуги
+        </a>
+    </div>
+    <div class="card-body p-0">
+        @if (Model.Order.OrderServices.Count == 0)
+        {
+            <div class="p-4 text-center text-muted">
+                До цього замовлення ще не додано жодної послуги.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Послуга</th>
+                            <th class="text-center">Кількість</th>
+                            <th class="text-end">Фактична ціна</th>
+                            <th class="text-end">Сума</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Order.OrderServices)
+                        {
+                            var lineTotal = item.ActualPrice * item.Quantity;
+                            <tr>
+                                <td>@(item.Service?.Name ?? $"Послуга #{item.ServiceId}")</td>
+                                <td class="text-center">@item.Quantity</td>
+                                <td class="text-end">@item.ActualPrice.ToString("N2") грн</td>
+                                <td class="text-end fw-semibold">@lineTotal.ToString("N2") грн</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr>
+                            <th colspan="3" class="text-end">Разом до сплати:</th>
+                            <th class="text-end text-primary fs-6">@totalCost.ToString("N2") грн</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        }
+    </div>
+</div>

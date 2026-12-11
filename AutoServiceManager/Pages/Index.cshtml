@@ -1,0 +1,258 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Замовлення — СТО";
+
+    string SortIcon(string column)
+    {
+        if (Model.SortBy != column) return "↕";
+        return Model.SortDir == "asc" ? "↑" : "↓";
+    }
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h2 mb-1">Замовлення-наряди</h1>
+        <p class="text-muted mb-0">Керування заявками, авто та станом робіт на СТО</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-page="/Orders/CarsCreate" class="btn btn-outline-primary">+ Нове авто</a>
+        <a asp-page="/Orders/Create" class="btn btn-primary">+ Нове замовлення</a>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMsg)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @successMsg
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<form method="get" class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label asp-for="SearchString" class="form-label small text-muted mb-1">Пошук (номер, марка, клієнт або ID)</label>
+                <input asp-for="SearchString" class="form-control" placeholder="Наприклад: CA7004AA або Skoda" />
+            </div>
+            <div class="col-md-3">
+                <label asp-for="StatusFilter" class="form-label small text-muted mb-1">Статус</label>
+                <select asp-for="StatusFilter" class="form-select">
+                    <option value="">Усі статуси</option>
+                    <option value="новий">Новий</option>
+                    <option value="в роботі">В роботі</option>
+                    <option value="виконано">Виконано</option>
+                    <option value="скасовано">Скасовано</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="MechanicFilter" class="form-label small text-muted mb-1">Механік</label>
+                <select asp-for="MechanicFilter" asp-items="Model.MechanicOptions" class="form-select">
+                    <option value="">Усі механіки</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <input type="hidden" name="SortBy" value="@Model.SortBy" />
+                <input type="hidden" name="SortDir" value="@Model.SortDir" />
+                <button type="submit" class="btn btn-primary w-100">Фільтр</button>
+                <a asp-page="/Index" class="btn btn-outline-secondary" title="Скинути">✕</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+@if (Model.Orders.Count == 0)
+{
+    <div class="card shadow-sm">
+        <div class="card-body text-center py-5">
+            <p class="text-muted mb-3">Замовлень за вашим запитом не знайдено.</p>
+            <a asp-page="/Orders/Create" class="btn btn-primary">Створити замовлення</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>
+                                <a class="text-decoration-none text-dark"
+                                   asp-page="/Index"
+                                   asp-route-SearchString="@Model.SearchString"
+                                   asp-route-StatusFilter="@Model.StatusFilter"
+                                   asp-route-MechanicFilter="@Model.MechanicFilter"
+                                   asp-route-SortBy="id"
+                                   asp-route-SortDir="@Model.NextSortDir("id")"
+                                   asp-route-PageNumber="1">
+                                    ID @SortIcon("id")
+                                </a>
+                            </th>
+                            <th>
+                                <a class="text-decoration-none text-dark"
+                                   asp-page="/Index"
+                                   asp-route-SearchString="@Model.SearchString"
+                                   asp-route-StatusFilter="@Model.StatusFilter"
+                                   asp-route-MechanicFilter="@Model.MechanicFilter"
+                                   asp-route-SortBy="car"
+                                   asp-route-SortDir="@Model.NextSortDir("car")"
+                                   asp-route-PageNumber="1">
+                                    Авто / Клієнт @SortIcon("car")
+                                </a>
+                            </th>
+                            <th>Механік</th>
+                            <th>
+                                <a class="text-decoration-none text-dark"
+                                   asp-page="/Index"
+                                   asp-route-SearchString="@Model.SearchString"
+                                   asp-route-StatusFilter="@Model.StatusFilter"
+                                   asp-route-MechanicFilter="@Model.MechanicFilter"
+                                   asp-route-SortBy="mileage"
+                                   asp-route-SortDir="@Model.NextSortDir("mileage")"
+                                   asp-route-PageNumber="1">
+                                    Пробіг @SortIcon("mileage")
+                                </a>
+                            </th>
+                            <th>Сума послуг</th>
+                            <th>
+                                <a class="text-decoration-none text-dark"
+                                   asp-page="/Index"
+                                   asp-route-SearchString="@Model.SearchString"
+                                   asp-route-StatusFilter="@Model.StatusFilter"
+                                   asp-route-MechanicFilter="@Model.MechanicFilter"
+                                   asp-route-SortBy="status"
+                                   asp-route-SortDir="@Model.NextSortDir("status")"
+                                   asp-route-PageNumber="1">
+                                    Статус @SortIcon("status")
+                                </a>
+                            </th>
+                            <th>
+                                <a class="text-decoration-none text-dark"
+                                   asp-page="/Index"
+                                   asp-route-SearchString="@Model.SearchString"
+                                   asp-route-StatusFilter="@Model.StatusFilter"
+                                   asp-route-MechanicFilter="@Model.MechanicFilter"
+                                   asp-route-SortBy="created"
+                                   asp-route-SortDir="@Model.NextSortDir("created")"
+                                   asp-route-PageNumber="1">
+                                    Створено @SortIcon("created")
+                                </a>
+                            </th>
+                            <th class="text-end">Дії</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model.Orders)
+                        {
+                            var badgeClass = order.Status switch
+                            {
+                                "новий" => "bg-info text-dark",
+                                "в роботі" => "bg-warning text-dark",
+                                "виконано" => "bg-success",
+                                "скасовано" => "bg-secondary",
+                                _ => "bg-light text-dark border"
+                            };
+                            var totalCost = order.OrderServices.Sum(os => os.ActualPrice * os.Quantity);
+
+                            <tr>
+                                <td class="fw-semibold text-muted">#@order.Id</td>
+                                <td>
+                                    <span class="badge bg-dark-subtle text-dark border font-monospace">
+                                        @(order.Car?.PlateNumber ?? "—")
+                                    </span>
+                                    @if (order.Car is not null)
+                                    {
+                                        <span class="ms-1 fw-medium">@order.Car.Brand @order.Car.Model</span>
+                                        if (order.Car.Client is not null)
+                                        {
+                                            <div class="small text-muted">@order.Car.Client.FullName</div>
+                                        }
+                                    }
+                                </td>
+                                <td>
+                                    @if (order.Mechanic is not null)
+                                    {
+                                        @order.Mechanic.FullName
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted fst-italic">Не призначено</span>
+                                    }
+                                </td>
+                                <td>@order.Mileage.ToString("N0") км</td>
+                                <td class="fw-semibold text-nowrap">@totalCost.ToString("N2") грн</td>
+                                <td>
+                                    <span class="badge rounded-pill @badgeClass">@order.Status</span>
+                                </td>
+                                <td class="text-nowrap text-muted">
+                                    @order.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a asp-page="/Orders/Details" asp-route-id="@order.Id" class="btn btn-outline-secondary">
+                                            Деталі
+                                        </a>
+                                        <a asp-page="/Orders/Edit" asp-route-id="@order.Id" class="btn btn-outline-primary">
+                                            Редагувати
+                                        </a>
+                                        <a asp-page="/Orders/Delete" asp-route-id="@order.Id" class="btn btn-outline-danger">
+                                            Видалити
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="small text-muted">
+                Показано @Model.Orders.Count із @Model.TotalCount замовлень (сторінка @Model.PageNumber з @Model.TotalPages)
+            </div>
+            @if (Model.TotalPages > 1)
+            {
+                <nav aria-label="Навігація по сторінках">
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item @(Model.PageNumber <= 1 ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-page="/Index"
+                               asp-route-SearchString="@Model.SearchString"
+                               asp-route-StatusFilter="@Model.StatusFilter"
+                               asp-route-MechanicFilter="@Model.MechanicFilter"
+                               asp-route-SortBy="@Model.SortBy"
+                               asp-route-SortDir="@Model.SortDir"
+                               asp-route-PageNumber="@(Model.PageNumber - 1)">Попередня</a>
+                        </li>
+                        @for (int i = 1; i <= Model.TotalPages; i++)
+                        {
+                            <li class="page-item @(i == Model.PageNumber ? "active" : "")">
+                                <a class="page-link"
+                                   asp-page="/Index"
+                                   asp-route-SearchString="@Model.SearchString"
+                                   asp-route-StatusFilter="@Model.StatusFilter"
+                                   asp-route-MechanicFilter="@Model.MechanicFilter"
+                                   asp-route-SortBy="@Model.SortBy"
+                                   asp-route-SortDir="@Model.SortDir"
+                                   asp-route-PageNumber="@i">@i</a>
+                            </li>
+                        }
+                        <li class="page-item @(Model.PageNumber >= Model.TotalPages ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-page="/Index"
+                               asp-route-SearchString="@Model.SearchString"
+                               asp-route-StatusFilter="@Model.StatusFilter"
+                               asp-route-MechanicFilter="@Model.MechanicFilter"
+                               asp-route-SortBy="@Model.SortBy"
+                               asp-route-SortDir="@Model.SortDir"
+                               asp-route-PageNumber="@(Model.PageNumber + 1)">Наступна</a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        </div>
+    </div>
+}
